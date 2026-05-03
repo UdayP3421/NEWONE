@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  background: #080915;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(255, 111, 174, 0.22), transparent 32rem),
+    radial-gradient(circle at 84% 6%, rgba(121, 232, 255, 0.16), transparent 30rem),
+    linear-gradient(145deg, #070812 0%, #11122d 42%, #080915 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+::selection {
+  background: rgba(255, 111, 174, 0.42);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080915;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#ff6fae, #79e8ff);
+  border-radius: 999px;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@layer components {
+  .glass {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.055));
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(24px);
+  }
+
+  .glass-soft {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.075);
+    backdrop-filter: blur(18px);
+  }
+
+  .premium-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition;
+    background: linear-gradient(135deg, #ff6fae, #9b7cff 55%, #79e8ff);
+    box-shadow: 0 16px 44px rgba(255, 111, 174, 0.28);
+  }
+
+  .premium-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 20px 60px rgba(255, 111, 174, 0.4);
+  }
+
+  .ghost-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm font-semibold text-white/[0.85] transition hover:border-white/25 hover:bg-white/[0.12];
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-white/10 bg-white/[0.08] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35;
+  }
+
+  .field:focus {
+    border-color: rgba(255, 154, 200, 0.75);
+    box-shadow: 0 0 0 4px rgba(255, 111, 174, 0.12), 0 0 30px rgba(255, 111, 174, 0.16);
+  }
+}

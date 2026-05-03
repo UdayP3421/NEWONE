@@ -1,0 +1,145 @@
+services:
+  - type: pserv
+    name: love-album-auth-service
+    runtime: docker
+    plan: starter
+    dockerfilePath: auth-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SERVER_PORT
+        value: 8081
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MINUTES
+        value: 60
+      - key: INTERNAL_SERVICE_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: love-album-auth-db
+          property: connectionString
+      - key: USER_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-user-service
+          type: pserv
+          property: hostport
+
+  - type: pserv
+    name: love-album-user-service
+    runtime: docker
+    plan: starter
+    dockerfilePath: user-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SERVER_PORT
+        value: 8082
+      - key: DATABASE_URL
+        fromDatabase:
+          name: love-album-user-db
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          envVarKey: JWT_SECRET
+      - key: INTERNAL_SERVICE_TOKEN
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          envVarKey: INTERNAL_SERVICE_TOKEN
+      - key: AUTH_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          property: hostport
+
+  - type: pserv
+    name: love-album-image-service
+    runtime: docker
+    plan: starter
+    dockerfilePath: image-service/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SERVER_PORT
+        value: 8083
+      - key: DATABASE_URL
+        fromDatabase:
+          name: love-album-image-db
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          envVarKey: JWT_SECRET
+      - key: INTERNAL_SERVICE_TOKEN
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          envVarKey: INTERNAL_SERVICE_TOKEN
+      - key: USER_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-user-service
+          type: pserv
+          property: hostport
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: image-upload-system
+      - key: MAX_FILE_SIZE
+        value: 10MB
+      - key: MAX_REQUEST_SIZE
+        value: 10MB
+
+  - type: web
+    name: love-album-api-gateway
+    runtime: docker
+    plan: starter
+    dockerfilePath: api-gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: AUTH_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-auth-service
+          type: pserv
+          property: hostport
+      - key: USER_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-user-service
+          type: pserv
+          property: hostport
+      - key: IMAGE_SERVICE_HOSTPORT
+        fromService:
+          name: love-album-image-service
+          type: pserv
+          property: hostport
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+databases:
+  - name: love-album-auth-db
+    databaseName: auth_db
+    user: auth_user
+    plan: free
+
+  - name: love-album-user-db
+    databaseName: user_db
+    user: user_user
+    plan: free
+
+  - name: love-album-image-db
+    databaseName: image_db
+    user: image_user
+    plan: free
