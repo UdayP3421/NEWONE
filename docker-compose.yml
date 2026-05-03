@@ -16,57 +16,17 @@ services:
       timeout: 5s
       retries: 5
 
-  user-service:
+  backend:
     build:
       context: .
-      dockerfile: user-service/Dockerfile
+      dockerfile: backend/Dockerfile
     environment:
-      SERVER_PORT: 8082
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/user_db
-      SPRING_DATASOURCE_USERNAME: user_user
-      SPRING_DATASOURCE_PASSWORD: user_password
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required and must be at least 32 characters}
-      AUTH_SERVICE_URL: http://auth-service:8081
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "8082:8082"
-
-  auth-service:
-    build:
-      context: .
-      dockerfile: auth-service/Dockerfile
-    environment:
-      SERVER_PORT: 8081
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
-      SPRING_DATASOURCE_USERNAME: auth_user
-      SPRING_DATASOURCE_PASSWORD: auth_password
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/love_app
+      SPRING_DATASOURCE_USERNAME: love_app
+      SPRING_DATASOURCE_PASSWORD: love_app_password
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required and must be at least 32 characters}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-60}
-      USER_SERVICE_URL: http://user-service:8082
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      user-service:
-        condition: service_started
-    ports:
-      - "8081:8081"
-
-  image-service:
-    build:
-      context: .
-      dockerfile: image-service/Dockerfile
-    environment:
-      SERVER_PORT: 8083
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/image_db
-      SPRING_DATASOURCE_USERNAME: image_user
-      SPRING_DATASOURCE_PASSWORD: image_password
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required and must be at least 32 characters}
-      USER_SERVICE_URL: http://user-service:8082
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
@@ -76,27 +36,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      user-service:
-        condition: service_started
-    ports:
-      - "8083:8083"
-
-  api-gateway:
-    build:
-      context: .
-      dockerfile: api-gateway/Dockerfile
-    environment:
-      SERVER_PORT: 8080
-      AUTH_SERVICE_URL: http://auth-service:8081
-      USER_SERVICE_URL: http://user-service:8082
-      IMAGE_SERVICE_URL: http://image-service:8083
-    depends_on:
-      auth-service:
-        condition: service_started
-      user-service:
-        condition: service_started
-      image-service:
-        condition: service_started
     ports:
       - "8080:8080"
 
